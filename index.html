@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#051543">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="点亮圣诞树，拆开藏在雪夜里的六份祝福。">
+<meta property="og:title" content="MERRY CHRISTMAS">
+<meta property="og:description" content="有一棵会唱歌的圣诞树，等你来点亮。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://githubroyo.github.io/christmas-tree/cover.jpg">
+<title>MERRY CHRISTMAS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffca57' d='M32 1 40 22 63 24 46 39 51 62 32 49 12 62 18 39 1 24 24 22Z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="fir.webp">
+<link rel="preload" href="hand.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Letter;src:url(hand.ttf) format('truetype');font-display:swap}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#061441;color:#ffe8aa;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;padding:0;background:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #f09e32;outline-offset:3px}
+svg,img{display:block}
+svg{overflow:visible}
+#stage{isolation:isolate;position:relative;width:100%;height:100%;overflow:hidden;--base:88%;--tree:71vh}
+#landscape,#landscape img,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#landscape:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,9,38,.1) 85%,rgba(0,9,38,.29) 115%)}
+h1{position:absolute;top:var(--top);left:50%;width:var(--banner);margin:0;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #200f2450) drop-shadow(0 0 9px #ffb85240)}
+h1 svg{width:100%}
+#anchor{position:absolute;left:var(--mid,50%);top:var(--base);width:calc(var(--tree) * 2 / 3);height:var(--tree);transform:translate(-50%,-100%);transition:height .52s cubic-bezier(.22,.72,.28,1),width .52s cubic-bezier(.22,.72,.28,1),left .52s cubic-bezier(.22,.72,.28,1)}
+#ground{position:absolute;width:136%;height:12.5%;bottom:-4.9%;left:-18%;border-radius:50%;background:radial-gradient(ellipse closest-side,#071337d6 7%,#152453b0 49%,#2b448153 72%,rgba(36,72,154,0) 99%);transform:rotate(-1deg);filter:blur(1px)}
+#ground:after{position:absolute;content:"";inset:0 4% 8%;background:radial-gradient(ellipse closest-side,#ffbd65aa 30%,#ffc37342 73%,transparent 100%);mix-blend-mode:screen}
+#halo{position:absolute;left:21%;top:-12.3%;width:58%;aspect-ratio:1;background:radial-gradient(circle,#fffac2dc 0%,#ffcc75a3 13%,#ffbc4844 31%,#ffb94018 47%,transparent 67%);animation:twinkle 4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes twinkle{0%{opacity:.64}100%{opacity:1}}
+#tree,#tree img{position:absolute;inset:0;width:100%;height:100%}
+#tree{clip-path:polygon(39% 0%,61% 0,60% 10%,68% 17%,75% 28%,84% 42%,88% 52%,93% 60%,100% 75%,100% 100%,0% 100%,0% 74%,8% 58%,12% 51%,16% 40%,23% 29%,31% 17%,40% 10%);outline:0}
+#tree img{pointer-events:none;filter:drop-shadow(0 4px 3px rgba(3,16,37,.36))}
+#tree:focus-visible img{filter:drop-shadow(0 0 8px #fff3af) brightness(1.08)}
+#hint,#music{position:absolute;display:flex;justify-content:center;align-items:center;top:var(--control);transform:translate(-50%,-50%);color:#ffedba;transition:background-color .22s,box-shadow .22s,opacity .25s;box-shadow:0 3px 12px #0516414a,inset 0 0 0 1px #132651,inset 0 0 0 2px #fff1bf55;border:1px solid #fce2a1;background:#0a214bec}
+#hint{left:50%;gap:.38em;border-radius:60px;height:var(--btn);font-family:Letter,KaiTi,serif;font-size:var(--hint);letter-spacing:.067em;padding:0 1.15em 0 .98em;white-space:nowrap}
+.tap{width:1.16em;height:1.16em;flex-shrink:0;transform:rotate(-12deg)}
+#hint:before,#hint:after{content:"";position:absolute;pointer-events:none;top:50%;width:10px;height:16px;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);background:#143464;transform:translateY(-50%)}
+#hint:before{left:-20px}#hint:after{right:-20px}
+#music{left:calc(100% - 44px);left:calc(100% - max(4.5vw, var(--music) * .89 + env(safe-area-inset-right)));width:var(--music);height:var(--music);border-radius:50%}
+#music svg{width:53%}
+#music[aria-pressed=true] .slash{display:none}
+#music[aria-pressed=true]:after{content:"";position:absolute;inset:-1px;border:1px solid #fff7cc;border-radius:50%;animation:sound 2.5s ease-out infinite}
+@keyframes sound{0%{transform:scale(.98);opacity:.8}80%,100%{opacity:0;transform:scale(1.32)}}
+@media(hover:hover){#hint:hover,#music:hover{background-color:#133970;box-shadow:0 0 14px #fff8d8aa,inset 0 0 0 1px #132651,inset 0 0 0 2px #fff1bf55}
+.icon:hover,#rename:hover,#cancel:hover{color:#b22926;background:#97371e0d}
+.actions button:not(#cancel):hover{background:#7c2123}}
+#hint:active,#music:active{transform:translate(-50%,-50%) scale(.96)}
+#letter{position:absolute;width:var(--lw);top:var(--ly);left:var(--lx);font-size:var(--unit);color:#123d39;text-align:center;z-index:2;transform-origin:bottom left}
+#letter.open{animation:open .46s cubic-bezier(.22,.72,.25,1.18) both}
+#letter.stacked{transform-origin:bottom center}
+#letter.stacked.open{animation-delay:.28s}
+@keyframes open{0%{opacity:0;transform:translateY(14px) scale(.89) rotate(-3deg)}100%{opacity:1;transform:none}}
+.paper{position:relative;border-radius:.85em;padding:.88em .82em .68em;box-shadow:0 .8em 2.4em #020a3370,0 .13em .18em #131b3250,inset 0 0 24px #e4af602b;border:1px solid #ffe6a5;background:radial-gradient(ellipse at 50% 45%,#fffcf0 32%,#fff1d7 100%);overflow:hidden}
+.paper:before{content:"";position:absolute;inset:.36em;border:1px solid #c7974eab;border-radius:.59em;pointer-events:none}
+.holly{width:35%;height:1.52em;margin:0 auto .15em}
+.icon,#rename,#pages button{display:inline-flex;align-items:center;justify-content:center}
+.icon{width:2.05em;height:2.05em;color:#906839;border-radius:50%;position:relative}
+.icon svg,#rename svg{width:1.13em;height:1.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#close,#getCard{position:absolute;top:.52em}
+#close{right:.58em}#getCard{left:.58em}
+#rename{position:relative;max-width:96%;min-height:1.45em;color:#a02c29;font:1.53em/1.14 Letter,STKaiti,KaiTi,"Kaiti SC",serif;letter-spacing:.04em;border-radius:.22em;padding:0 .22em}
+#name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rename svg{color:#a77b3c;width:.57em;height:.57em;margin-left:.3em;flex-shrink:0}
+#wish{font:1.32em/1.43 Letter,STKaiti,KaiTi,serif;white-space:pre;letter-spacing:.015em;margin:.38em auto .21em}
+#letter nav,#pages{display:flex;align-items:center;justify-content:center}
+#pages button{width:1.3em;height:2em}
+#pages button:before{content:"";width:.34em;height:.34em;border-radius:50%;background:#d7b680}
+#pages button[aria-current=true]:before{background:#b53029;transform:scale(1.95);clip-path:polygon(50% 0,65% 32%,100% 39%,74% 64%,80% 100%,50% 81%,20% 100%,26% 64%,0 39%,35% 32%)}
+#pages button:focus-visible{outline-offset:-2px}
+#editing{min-height:8.65em;display:flex;flex-direction:column;gap:.54em;align-items:center;justify-content:center;position:relative}
+#editing label{font:1.34em/1.3 Letter,KaiTi,serif;color:#98272a}
+#nickname{display:block;background:#fffdf4;border:1px solid #d6b678;border-radius:.4em;width:90%;font-size:max(.98em,16px);text-align:center;padding:.45em;color:#143b3f;user-select:text;-webkit-user-select:text}
+.actions{display:flex;gap:.45em;justify-content:center;font-size:max(.79em,12px)}
+.actions button{border-radius:.49em;padding:.62em .64em;background:#a52d2e;color:#fff9ee}
+#apply{background:#25594a}
+#cancel{background:none;color:#705337}
+#status{pointer-events:none;position:absolute;bottom:12%;left:50%;transform:translateX(-50%);font-size:14px;white-space:nowrap;color:#fff5db;background:#092344ee;padding:8px 16px;border-radius:20px;z-index:3}
+#status:empty{display:none}
+@media(max-width:510px){#hint:before,#hint:after{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="stage">
+  <picture aria-hidden="true" id="landscape">
+    <source media="(max-aspect-ratio: 9/10)" srcset="portrait.webp">
+    <img src="village.webp" alt="" draggable="false">
+  </picture>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <h1 aria-label="MERRY CHRISTMAS">
+  <svg viewBox="0 0 1000 135" role="img" aria-hidden="true">
+    <title>MERRY CHRISTMAS</title>
+    <defs>
+      <linearGradient id="leafGold" x1="0" x2="0.14" y1="0" y2="1">
+        <stop stop-color="#ffeab1"/><stop offset=".23" stop-color="#fff7ca"/><stop offset=".5" stop-color="#ffdb83"/>
+        <stop offset=".72" stop-color="#efae47"/><stop offset=".89" stop-color="#fff4b8"/><stop offset="1" stop-color="#ffd681"/>
+      </linearGradient>
+      <path id="shine" d="M0,-16 C1.5,-3 2,-2 12,0 C2,1.8 1.5,3 0,16 C-1.5,3 -2,1.8 -12,0 C-2,-2 -1.5,-3 0,-16Z"/>
+      <g id="flourish" fill="url(#leafGold)">
+        <path d="M4 89C41 107 66 47 81 68C86 77 73 81 73 74C74 71 78 72 77 75C85 71 75 57 55 77C42 90 20 102 4 89M44 89Q61 77 73 84Q66 84 58 87T44 89Z"/>
+        <use href="#shine" transform="translate(39 59) scale(1.2)"/>
+        <use href="#shine" transform="translate(60 40) scale(.52)"/>
+        <use href="#shine" transform="translate(14 71) scale(.4)"/>
+        <circle cx="72" cy="52" r="2"/><circle cx="21" cy="48" r="1.8"/><circle cx="30" cy="102" r="2.2"/>
+      </g>
+      <g id="greeting">
+        <path transform="translate(134.84 98.67) rotate(-6.77) translate(-33.84) scale(0.0699203 -0.0699203)" d="M-96 766Q-39 790 3.0 790.0Q45 790 77.0 782.0Q109 774 142.5 755.5Q176 737 205 710Q261 657 300 590L500 215L790 714H799L903 126Q927 -10 986 -90Q1045 -171 1148 -171Q1155 -171 1161 -171V-181Q1106 -196 1053 -196Q945 -196 856 -111Q770 -30 739 126L690 417L502 91Q464 28 463 -20H454L205 452L156 52Q153 29 176 15Q185 9 195 9H211V0H2V10H18Q44 10 64.5 25.5Q85 41 90 68L158 545Q113 625 55 687Q-10 757 -81 757Q-88 757 -94 756Z"/>
+<path transform="translate(195.60 92.06) rotate(-5.65) translate(-23.42) scale(0.0699203 -0.0699203)" d="M55 10Q81 10 99.5 28.5Q118 47 119 73V630Q116 665 86 682Q71 690 55 690H42V700H323Q367 700 400.0 707.0Q433 714 443 718V543H432V555Q433 600 406.5 627.5Q380 655 335 657H269V366H428Q465 367 489.0 391.5Q513 416 513 452V461H522V230H513V238Q513 275 489.0 299.0Q465 323 429 324H269V43H464Q537 43 586.5 85.0Q636 127 660 204H670L623 0H42V10Z"/>
+<path transform="translate(248.08 87.31) rotate(-4.68) translate(-25.56) scale(0.0699203 -0.0699203)" d="M1085 -170Q1007 -209 919 -209Q841 -209 777 -185Q639 -134 542 14Q517 50 449.0 152.0Q381 254 361 282Q326 337 305 342V352Q306 352 307.5 352.0Q309 352 311.0 352.0Q313 352 315.0 352.0Q317 352 320.0 352.0Q323 352 325 352Q376 352 419 375Q484 411 484 508Q484 579 444.0 617.5Q404 656 348 656H272V73Q272 47 291.0 28.5Q310 10 336 10H349V0H45V10H58Q83 10 102.0 28.0Q121 46 122 72V627Q121 653 102.5 671.5Q84 690 58 690H45V700H388Q517 700 588 641Q644 595 644.0 511.0Q644 427 589.5 374.5Q535 322 465 322Q459 322 452 323Q493 301 520.5 274.0Q548 247 568.5 223.0Q589 199 603.5 180.5Q618 162 642.0 131.5Q666 101 692.0 68.0Q718 35 749.5 0.5Q781 -34 819.5 -65.0Q858 -96 898 -116Q983 -159 1085 -160Z"/>
+<path transform="translate(302.69 83.33) rotate(-3.67) translate(-25.56) scale(0.0699203 -0.0699203)" d="M1085 -170Q1007 -209 919 -209Q841 -209 777 -185Q639 -134 542 14Q517 50 449.0 152.0Q381 254 361 282Q326 337 305 342V352Q306 352 307.5 352.0Q309 352 311.0 352.0Q313 352 315.0 352.0Q317 352 320.0 352.0Q323 352 325 352Q376 352 419 375Q484 411 484 508Q484 579 444.0 617.5Q404 656 348 656H272V73Q272 47 291.0 28.5Q310 10 336 10H349V0H45V10H58Q83 10 102.0 28.0Q121 46 122 72V627Q121 653 102.5 671.5Q84 690 58 690H45V700H388Q517 700 588 641Q644 595 644.0 511.0Q644 427 589.5 374.5Q535 322 465 322Q459 322 452 323Q493 301 520.5 274.0Q548 247 568.5 223.0Q589 199 603.5 180.5Q618 162 642.0 131.5Q666 101 692.0 68.0Q718 35 749.5 0.5Q781 -34 819.5 -65.0Q858 -96 898 -116Q983 -159 1085 -160Z"/>
+<path transform="translate(355.06 80.41) rotate(-2.70) translate(-23.32) scale(0.0699203 -0.0699203)" d="M-67 758Q-51 759 -16.5 759.0Q18 759 74.5 744.5Q131 730 179.0 699.0Q227 668 267 624Q341 542 383 427Q443 598 539 689Q612 758 700 758Q704 758 708 758V748Q658 747 604.5 695.5Q551 644 511.0 571.0Q471 498 443.5 419.0Q416 340 411 282V73Q411 48 429.5 29.0Q448 10 475 10H488V0H184V10H197Q223 10 241.5 28.5Q260 47 261 73V283Q249 391 189 512Q120 652 34 711Q-16 746 -67 748Z"/>
+<path transform="translate(446.06 77.47) rotate(-1.00) translate(-28.88) scale(0.0699203 -0.0699203)" d="M808 391Q811 361 811.0 315.5Q811 270 793.0 204.5Q775 139 728 89Q632 -14 464 -14Q260 -14 142.0 86.5Q24 187 24.0 349.5Q24 512 143.5 613.0Q263 714 459 714Q534 714 602.0 699.0Q670 684 715 660L717 488H709Q692 552 652 595Q580 672 458.0 672.0Q336 672 261.5 585.0Q187 498 187.0 354.5Q187 211 264.5 121.0Q342 31 478 28Q625 28 712.0 122.0Q799 216 799 377Q799 384 799 391Z"/>
+<path transform="translate(508.53 77.01) rotate(0.16) translate(-30.10) scale(0.0699203 -0.0699203)" d="M523 10Q549 10 568.0 28.0Q587 46 588 72V327H273V70Q273 -50 212 -121Q164 -177 74 -177Q45 -177 11 -170L9 -160Q83 -129 104 -68Q123 -16 123 70V628Q122 654 103.5 672.0Q85 690 59 690H46V700H350V690H337Q301 690 283 660Q274 646 273 628V370H588V610Q588 727 661 796Q719 853 807 853Q827 853 849 850L851 840Q778 814 756 748Q738 694 737 610V73Q738 37 769 19Q784 10 802 10H814V0H511V10Z"/>
+<path transform="translate(567.68 77.74) rotate(1.26) translate(-25.56) scale(0.0699203 -0.0699203)" d="M1085 -170Q1007 -209 919 -209Q841 -209 777 -185Q639 -134 542 14Q517 50 449.0 152.0Q381 254 361 282Q326 337 305 342V352Q306 352 307.5 352.0Q309 352 311.0 352.0Q313 352 315.0 352.0Q317 352 320.0 352.0Q323 352 325 352Q376 352 419 375Q484 411 484 508Q484 579 444.0 617.5Q404 656 348 656H272V73Q272 47 291.0 28.5Q310 10 336 10H349V0H45V10H58Q83 10 102.0 28.0Q121 46 122 72V627Q121 653 102.5 671.5Q84 690 58 690H45V700H388Q517 700 588 641Q644 595 644.0 511.0Q644 427 589.5 374.5Q535 322 465 322Q459 322 452 323Q493 301 520.5 274.0Q548 247 568.5 223.0Q589 199 603.5 180.5Q618 162 642.0 131.5Q666 101 692.0 68.0Q718 35 749.5 0.5Q781 -34 819.5 -65.0Q858 -96 898 -116Q983 -159 1085 -160Z"/>
+<path transform="translate(612.68 79.06) rotate(2.10) translate(-15.94) scale(0.0699203 -0.0699203)" d="M404 10H417V0H113V10H126Q152 10 170.5 28.5Q189 47 190 73V659L95 655Q1 651 1 585Q1 558 19.5 539.5Q38 521 71 521Q74 521 77 521V515Q57 508 43 508Q-2 508 -26 540Q-43 562 -43 590Q-43 634 -8.5 662.5Q26 691 98 696Q111 697 182 700Q344 706 417 720L419 710Q376 703 358.5 681.0Q341 659 340 616V73Q341 47 359.5 28.5Q378 10 404 10Z"/>
+<path transform="translate(653.89 80.85) rotate(2.86) translate(-21.78) scale(0.0699203 -0.0699203)" d="M94 284Q54 220 54 153Q54 80 107 20Q136 -14 180.5 -33.0Q225 -52 278.0 -52.0Q331 -52 373 -32Q457 9 457 102Q457 137 433.5 176.0Q410 215 363 246L193 360Q94 422 94 520Q94 530 95 540Q101 617 156.5 665.5Q212 714 305 714Q362 714 443 704H505L492 557H483Q482 609 443.0 640.5Q404 672 340 672Q262 672 227 625Q210 601 210.0 573.0Q210 545 227.0 525.5Q244 506 281 483L468 361Q525 324 557 274Q595 215 595 153Q595 113 578.5 68.5Q562 24 524.5 -14.0Q487 -52 428.0 -76.0Q369 -100 297.5 -100.0Q226 -100 168 -75Q61 -30 32 82Q26 106 26 132Q26 216 85 291Z"/>
+<path transform="translate(703.57 83.73) rotate(3.79) translate(-24.40) scale(0.0699203 -0.0699203)" d="M-25 467Q-74 514 -74 568Q-74 610 -47 641Q4 701 96 701H567Q611 702 644.0 708.5Q677 715 686 719V545H676V557Q676 602 649.0 630.0Q622 658 576 659H441V72Q443 36 474 18Q488 10 505 10H518V0H214V10H227Q253 10 271.5 28.0Q290 46 291 71V659H96Q55 659 24 644Q-39 614 -39 550Q-39 512 -15 472Z"/>
+<path transform="translate(765.31 88.44) rotate(4.93) translate(-33.84) scale(0.0699203 -0.0699203)" d="M-96 766Q-39 790 3.0 790.0Q45 790 77.0 782.0Q109 774 142.5 755.5Q176 737 205 710Q261 657 300 590L500 215L790 714H799L903 126Q927 -10 986 -90Q1045 -171 1148 -171Q1155 -171 1161 -171V-181Q1106 -196 1053 -196Q945 -196 856 -111Q770 -30 739 126L690 417L502 91Q464 28 463 -20H454L205 452L156 52Q153 29 176 15Q185 9 195 9H211V0H2V10H18Q44 10 64.5 25.5Q85 41 90 68L158 545Q113 625 55 687Q-10 757 -81 757Q-88 757 -94 756Z"/>
+<path transform="translate(827.30 94.41) rotate(6.07) translate(-24.65) scale(0.0699203 -0.0699203)" d="M966 -183Q857 -238 745 -201Q626 -163 540 -39Q494 27 461 114L429 199H193L140 73Q135 60 135.0 52.0Q135 44 138.5 34.5Q142 25 153.5 17.5Q165 10 179 10H187V0H-27V10H-18Q5 10 27.5 23.5Q50 37 65 64L288 573Q249 661 205 694Q168 722 134.5 722.0Q101 722 72 712L70 722Q142 759 208 759Q290 759 355 695Q419 632 468 513L613 155Q695 -48 781 -124Q816 -155 853.0 -167.0Q890 -179 915.5 -179.0Q941 -179 965 -173ZM210 242H414L344 427Q339 441 330.0 465.5Q321 490 318 500Z"/>
+<path transform="translate(877.22 100.12) rotate(6.99) translate(-21.78) scale(0.0699203 -0.0699203)" d="M94 284Q54 220 54 153Q54 80 107 20Q136 -14 180.5 -33.0Q225 -52 278.0 -52.0Q331 -52 373 -32Q457 9 457 102Q457 137 433.5 176.0Q410 215 363 246L193 360Q94 422 94 520Q94 530 95 540Q101 617 156.5 665.5Q212 714 305 714Q362 714 443 704H505L492 557H483Q482 609 443.0 640.5Q404 672 340 672Q262 672 227 625Q210 601 210.0 573.0Q210 545 227.0 525.5Q244 506 281 483L468 361Q525 324 557 274Q595 215 595 153Q595 113 578.5 68.5Q562 24 524.5 -14.0Q487 -52 428.0 -76.0Q369 -100 297.5 -100.0Q226 -100 168 -75Q61 -30 32 82Q26 106 26 132Q26 216 85 291Z"/>
+      </g>
+    </defs>
+    <use href="#flourish"/><use href="#flourish" transform="translate(1000 0) scale(-1 1)"/>
+    <use href="#greeting" transform="translate(0 2)" fill="#7f421b" stroke="#5b300d" stroke-width="12"/>
+    <use href="#greeting" fill="url(#leafGold)" stroke="#ffedac" stroke-width="6"/>
+  </svg>
+  </h1>
+  <div id="anchor">
+    <div id="ground"></div>
+    <div id="halo"></div>
+    <button id="tree" type="button" aria-label="点击圣诞树，拆开祝福" aria-controls="letter" aria-expanded="false">
+      <img fetchpriority="high" src="fir.webp" alt="金星下的圣诞树挂满彩球、蝴蝶结和拐杖糖，树下堆着礼物。" draggable="false">
+    </button>
+  </div>
+  <canvas id="magic" aria-hidden="true"></canvas>
+  <button id="hint" type="button" aria-controls="letter">
+    <svg class="tap" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M10 14a6.6 6.6 0 1 1 8.8-1.6M12 20V9.5a2 2 0 1 1 4 0v7-2a2.05 2.05 0 0 1 4.1 0v2.8-1a2 2 0 1 1 4 0v2-1a2 2 0 0 1 4 0v4.5c0 3.4-2.5 4.8-3.5 7.7H13c-1-3-7.9-8.8-7.9-10.5a2 2 0 0 1 3.5-1.4L12 21Z"/>
+    </svg>
+    <span>点击圣诞树，拆开祝福</span>
+  </button>
+  <section id="letter" aria-label="圣诞祝福" hidden>
+    <div class="paper">
+      <button id="getCard" class="icon" type="button" aria-label="复制祝福链接" title="复制祝福链接">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
+      </button>
+      <button id="close" type="button" class="icon" title="收起祝福" aria-label="收起祝福">
+        <svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg>
+      </button>
+      <svg class="holly" viewBox="0 0 134 34" aria-hidden="true">
+        <defs>
+          <g id="sprig">
+            <path fill="#bd8739" d="M11 22Q29 18 53 22Q33 21 11 22M3 22l4-2 4 2-4 2Z"/>
+            <path d="M65 21Q53 21 49 26Q49 19 39 15Q48 15 47 5Q53 12 58 8Q56 15 65 21" fill="#276349"/>
+            <path d="M65 21Q55 17 47 6" stroke="#d6ae4f" stroke-width="1" fill="none"/>
+          </g>
+        </defs>
+        <use href="#sprig"/><use href="#sprig" transform="translate(134 0) scale(-1 1)"/>
+        <g fill="#b02d2d" stroke="#802023" stroke-width=".6"><circle cx="63" cy="20" r="4.35"/><circle cx="71" cy="19" r="4.35"/><circle cx="68" cy="26" r="4.2"/></g>
+        <g fill="#ffd5a7"><circle cx="61.8" cy="18" r="1.25"/><circle cx="69.6" cy="17.5" r="1.2"/><circle cx="66.8" cy="24.2" r="1.2"/></g>
+      </svg>
+      <div id="reading">
+        <button type="button" id="rename" title="修改称呼" aria-label="修改称呼">
+          <span id="name"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Zm10-10 4 4M3 21h17"/></svg>
+        </button>
+        <p id="wish" aria-live="polite" aria-atomic="true"></p>
+        <nav aria-label="切换祝福">
+          <button class="icon" id="prev" aria-label="上一条祝福"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <div id="pages"></div>
+          <button class="icon" id="next" aria-label="下一条祝福"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        </nav>
+      </div>
+      <form id="editing" hidden>
+        <label for="nickname">想把祝福送给谁？</label>
+        <input id="nickname" type="text" maxlength="16" placeholder="请输入名字或昵称" required autocomplete="off">
+        <div class="actions"><button type="button" id="cancel">取消</button><button type="submit" id="apply">保存</button><button id="export" type="submit">保存并复制链接</button></div>
+      </form>
+    </div>
+  </section>
+  <button id="music" type="button" aria-label="开启音乐 Jingle Bells" title="开启音乐 Jingle Bells" aria-pressed="false">
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+      <path d="M11 7.7 27 4v17.4c0 4.1-7.9 6.2-9.1 2.3-1.2-3.6 4-6.1 6.9-5.4V10L13.3 12.7v11.2c0 4.3-8 6.5-9.3 2.5-1.1-3.6 4-6 7-5.5Z"/>
+      <path class="slash" d="M4 4 28 28" stroke="#11274c" stroke-width="5.7" stroke-linecap="round"/>
+      <path class="slash" d="M4 4 28 28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div id="status" aria-live="polite"></div>
+</main>
+<!--
+Copyright (c) 2012 Natanael Gama (info@ndiscovered.com), with Reserved Font Name 'Cinzel'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<script>
+'use strict';
+(() => {
+// 贺卡内容。每一行祝福都可以直接修改，换行用 \n 表示。
+const wishes = [
+  "圣诞快乐！愿今夜的雪，\n替我轻轻抱你一下。",
+  "愿你悄悄许下的心愿，\n赶在春天之前发芽。",
+  "愿你每次推开家门，\n都有灯亮，有人等。",
+  "愿你一觉睡到自然醒，\n阳光刚好落在枕边。",
+  "愿往后的每个平安夜，\n都能和想念的人团圆。",
+  "等明年第一场雪落下，\n我们一起堆个雪人吧！"
+];
+const $ = id => document.getElementById(id);
+const stage=$('stage'), tree=$('tree'), letter=$('letter'), edit=$('editing');
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const defaultName='亲爱的你';
+let recipient=defaultName;
+function decodeName(){
+  try{
+    const id=new URL(location.href).searchParams.get('to');
+    if(!id || !/^[a-zA-Z0-9_-]{1,100}$/.test(id))return defaultName;
+    const bytes=atob(id.replace(/-/g,'+').replace(/_/g,'/'));
+    const raw=decodeURIComponent(Array.from(bytes,b=>'%'+('0'+b.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return Array.from(raw.replace(/[\u0000-\u001f\u007f<>]/g,'').trim()).slice(0,16).join('')||defaultName;
+  }catch(e){return defaultName}
+}
+recipient=decodeName();
+function cardURL(){
+  const base=location.origin+location.pathname;
+  if(recipient===defaultName)return base;
+  const bin=encodeURIComponent(recipient).replace(/%([A-F0-9]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+  return base+'?to='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+let index=-1, timer=0, noteTimer=0, opened=false, stacked=false, W,H;
+let elapsed=0,lastFrame=0, layoutEnd=0, frameId=0;
+const style=stage.style;
+function setPixels(k,v){style.setProperty('--'+k,v+'px')}
+function fit(){
+  W=stage.clientWidth; H=stage.clientHeight;
+  const portrait=W/H<=.9, small=H<490;
+  const inset=parseFloat(getComputedStyle($('safe')).height)||0;
+  const avail=H-inset;
+  const music=clamp(Math.min(W*.11,H*.063),small?32:39,54);
+  let control=Math.max(music*.67,avail*(portrait?.069:.064));
+  let base=avail-Math.max(control+music*.61, avail*(portrait?.133:.125));
+  const hSize=clamp(Math.min(W*.045,avail*.025),small?14:16,24);
+  const btn=clamp(hSize*2.27,small?31:37,54);
+  if(W<=365 || W<hSize*14.3+music*2.5) {
+    setPixels('music',Math.min(music,36));
+    $('hint').style.left='46%';
+  }else{setPixels('music',music);$('hint').style.left=W<480?'47.5%':''}
+  setPixels('control',avail-control);
+  setPixels('hint',hSize);setPixels('btn',btn);
+  let banner=Math.min(W*(portrait?.98:.92),avail*.945);
+  let top=Math.max(7,avail*(portrait?.067:.029));
+  if(portrait)top=clamp((base-W*1.28-banner*.13)*.38,avail*.044,avail*.083);
+  let size=Math.min(W*1.29,base-top-banner*.13-avail*.0175);
+  let center=W/2;
+  let blank=W/2-size/3;
+  let lw=Math.min(385,Math.max(258,avail*.427),blank*.90),gap=Math.max(10,W*.02);
+  stacked=blank<300 && W/avail<1.16;
+  if(stacked) {
+    lw=Math.min(362,W*.894,Math.max(271,avail*.428));
+  }else if(blank<300){
+    lw=Math.min(294,Math.max(222,W*.372),avail*.82);
+  }
+  let unit=lw/19;
+  const ly=stacked?top+banner*.129+Math.max(4,avail*.004):avail*.43-unit*6.10;
+  let lx=stacked?(W-lw)/2:Math.min(W-lw-gap,(W+size*2/3+blank-lw)*.5);
+  if(opened && stacked){
+    top=Math.min(top,avail*.036);
+    banner=Math.min(banner,avail*.89);
+    if(avail<570){unit*=.91;lw*=.91;lx=(W-lw)*.5}
+  }
+  const cardTop=stacked?top+banner*.132+Math.max(3,avail*.004):Math.max(top+banner*.13,ly);
+  letter.classList.toggle('stacked',stacked);
+  setPixels('unit',unit);setPixels('lw',lw);setPixels('lx',lx);setPixels('ly',cardTop);
+  if(opened){
+    if(stacked)size=Math.min(size,base-cardTop-Math.max(letter.offsetHeight,unit*11.86)-Math.max(10,H*.024));
+    else center=Math.min(W/2,lx-size/3-gap);
+  }
+  setPixels('top',top);setPixels('banner',banner);setPixels('tree',Math.max(30,size));
+  setPixels('base',base);setPixels('mid',center);
+  layoutEnd=performance.now()+610;
+  resizeFx();
+  if(reduced.matches)requestAnimationFrame(()=>render(0));
+}
+function tell(s){
+  clearTimeout(noteTimer);$('status').textContent=s;
+  noteTimer=setTimeout(()=>{$('status').textContent=''},2200);
+}
+function fallbackLink(url){
+  const input=document.createElement('textarea');
+  input.value=url;input.readOnly=true;
+  input.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;user-select:text;-webkit-user-select:text;font-size:16px';
+  document.body.appendChild(input);
+  let copied=false;
+  try{input.focus();input.select();input.setSelectionRange(0,url.length);copied=document.execCommand('copy')}catch(e){}
+  input.remove();
+  if(copied)tell('链接已复制，可以发到微信了');
+  else window.prompt('长按复制链接，发给好友',url);
+}
+function copyLink(){
+  const url=cardURL();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(()=>tell('链接已复制，可以发到微信了'),()=>fallbackLink(url));
+    }else fallbackLink(url);
+  }catch(e){fallbackLink(url)}
+}
+function cycle(){
+  clearTimeout(timer);
+  if(opened&&edit.hidden&&!document.hidden&&!reduced.matches)timer=setTimeout(()=>change(1,false),8500);
+}
+function displayName(){
+  $('name').textContent=recipient;
+  $('name').style.fontSize=Math.min(1,10.2/Array.from(recipient).length)+'em';
+}
+function change(delta,burst=true){
+  if(!edit.hidden)return;
+  if(!opened){
+    opened=true;letter.hidden=false;tree.setAttribute('aria-expanded','true');
+    tree.setAttribute('aria-label','下一条圣诞祝福');
+    letter.classList.add('open');displayName();
+    $('hint').querySelector('span').textContent='再点一下，换个祝福';
+  }
+  index=(index+delta+wishes.length)%wishes.length;
+  $('wish').textContent=wishes[index];
+  for(const [i,b] of Array.from($('pages').children).entries())b.setAttribute('aria-current',String(index===i));
+  if(!reduced.matches&&$('wish').animate)$('wish').animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,easing:'ease-out'});
+  fit();
+  if(burst&&!reduced.matches)celebrate();
+  cycle();
+}
+function greet(){
+  if(!edit.hidden){$('nickname').focus();return}
+  if(!soundChosen)toggleMusic(true);
+  change(1);
+}
+function exitEdit(){
+  edit.hidden=true;$('reading').hidden=false;$('getCard').hidden=false;
+  displayName();fit();cycle();
+}
+function closeLetter(){
+  if(!opened)return;
+  const focus=letter.contains(document.activeElement);
+  opened=false;
+  letter.classList.remove('open');letter.hidden=true;
+  tree.setAttribute('aria-expanded','false');tree.setAttribute('aria-label','点击圣诞树，拆开祝福');
+  $('hint').querySelector('span').textContent='点击圣诞树，拆开祝福';
+  exitEdit();if(focus)tree.focus({preventScroll:true});
+}
+function init(){
+  let safe=document.createElement('div');safe.id='safe';safe.style.cssText='height:env(safe-area-inset-bottom,0px);position:absolute;visibility:hidden';
+  stage.append(safe);
+  for(let i=0;i<wishes.length;i++){
+    let b=document.createElement('button');b.type='button';b.setAttribute('aria-label','第'+(i+1)+'条祝福');
+    b.onclick=()=>change(i-index);$('pages').append(b);
+  }
+  tree.onclick=$('hint').onclick=greet;
+  $('music').onclick=()=>toggleMusic(!soundOn);
+  $('next').onclick=()=>change(1);$('prev').onclick=()=>change(-1);
+  $('close').onclick=closeLetter;
+  $('getCard').onclick=copyLink;
+  $('rename').onclick=()=>{
+    clearTimeout(timer);$('reading').hidden=true;edit.hidden=false;$('getCard').hidden=true;
+    $('nickname').value=recipient;fit();$('nickname').focus({preventScroll:true});$('nickname').select();
+  };
+  $('cancel').onclick=()=>{exitEdit();$('rename').focus({preventScroll:true})};
+  edit.onsubmit=e=>{
+    e.preventDefault();
+    let nick=$('nickname').value.replace(/[\u0000-\u001f\u007f<>]/g,'').trim();
+    if(!nick){$('nickname').value='';$('nickname').reportValidity();return}
+    recipient=nick;
+    try{history.replaceState(null,'',cardURL())}catch(e){}
+    const copyAfter=(e.submitter||document.activeElement)===$('export');
+    exitEdit();if(copyAfter)copyLink();
+  };
+  stage.addEventListener('click',e=>{if(opened&&edit.hidden&&!e.target.closest('button,#letter,form'))closeLetter()});
+  window.addEventListener('keydown',e=>{
+    if(!opened||e.isComposing)return;
+    if(e.key==='Escape'){if(!edit.hidden)exitEdit();else closeLetter();return}
+    if(!edit.hidden)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();change(e.key==='ArrowRight'?1:-1)}
+  });
+  window.addEventListener('resize',fit);
+  document.addEventListener('visibilitychange',()=>{cycle();soundVisibility();startFx()});
+  if(reduced.addEventListener)reduced.addEventListener('change',()=>{cycle();startFx()});
+  fit();startFx();
+  // Render silently, letting the first user gesture start playback without a long delay.
+  setTimeout(()=>{
+    if(!bufferPromise && (window.OfflineAudioContext || window.webkitOfflineAudioContext)){
+      try{bufferPromise=renderBells().catch(()=>{bufferPromise=null;return null})}catch{}
+    }
+  },160);
+}
+// J. Pierpont, “Jingle, Bells”, arr. Henry S. Sawyer (1911).
+// Songs of Service (1918), no.139, pp.225–226. Public-domain score.
+// https://hymnary.org/hymn/SoS1918/139
+// Refrain, then verse 1. Top voice and selected printed lower voices.
+// Each event consists of duration in sixteenths, melody, inner part and bass.
+const refrain=[
+  [2,71,67,55],[2,71,67,55],[4,71,67,55],[2,71,67,55],[2,71,67,55],[4,71,67,55],
+  [2,71,67,55],[2,74,65,55],[3,67,64,55],[1,69,63,55],[8,71,62,55],
+  [2,72,64,48],[2,72,64,48],[3,72,64,48],[1,72,64,48],[2,72,64,43],[2,71,62,43],[2,71,62,43]
+];
+const ending1=[
+  [1,71,62,55],[1,71,62,55],[2,71,61,52],[2,69,61,52],[2,69,61,45],[2,67,61,45],[2,69,62,50],[6,74,66,50]
+];
+const ending2=[
+  [1,71,67,55],[1,71,67,55],[2,74,66,50],[2,74,66,50],[2,72,66,50],[2,69,66,50],[6,67,62,43]
+];
+const verse=[
+  [2,62,59,43],[2,71,62,43],[2,69,60,43],[2,67,59,43],[6,62,59,43],[2,62,59,43],
+  [2,62,59,43],[2,71,62,43],[2,69,62,45],[2,67,62,47],[6,64,60,48],[2],
+  [2,64,60,45],[2,72,64,45],[2,71,62,45],[2,69,60,45],[6,64,60,45],[2],
+  [2,74,66,50],[2,74,66,50],[2,72,66,50],[2,69,66,50],[6,71,67,55],[2],
+  [2,62,59,43],[2,71,62,43],[2,69,60,43],[2,67,59,43],[6,62,59,43],[2],
+  [2,62,59,43],[2,71,62,43],[2,69,62,45],[2,67,62,47],[6,64,60,48],[2,64,0,52],
+  [2,64,60,45],[2,72,64,45],[2,71,64,47],[2,69,64,48],[2,74,67,50],[2,74,67,50],[2,74,67,50],[2,74,67,50],
+  [2,76,66,50],[2,74,66,50],[2,72,66,50],[2,69,66,50],[6,67,62,43],[2]
+];
+const score=[...refrain,...ending1,...refrain,...ending2,[4],...verse];
+let context,volume,soundOn=false,soundChosen=false,loop,bufferPromise,playing=false,pauseRequest=0;
+function renderBells(){
+  const step=60/115/4;
+  const length=score.reduce((sum,e)=>sum+e[0],0)*step;
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const sr=32000,tail=2;
+  const offline=new Offline(1,Math.ceil((length+tail)*sr),sr);
+  function strike(time,note,duration,gain,melody){
+    if(!note)return;
+    const hz=440*Math.pow(2,(note-69)/12);
+    const partials=melody?[[1,1,.34],[2.001,.25,.156],[3.014,.122,.101],[4.11,.052,.044],[5.39,.035,.028]]:[[1,1,.25],[2,.16,.09]];
+    for(let [ratio,amp,decay] of partials){
+      const o=offline.createOscillator(),g=offline.createGain();
+      const a=gain*amp,d=decay*(.78+Math.min(duration,.9)*.65),end=time+Math.min(tail,6*d);
+      o.frequency.value=hz*ratio;
+      g.gain.setValueAtTime(0,time);
+      g.gain.linearRampToValueAtTime(a,time+(melody?.006:.012));
+      g.gain.setTargetAtTime(0,time+.013,d);g.gain.setValueAtTime(0,end);
+      o.connect(g).connect(offline.destination);o.start(time);o.stop(end+.01);
+    }
+  }
+  let beat=0;
+  for(const [n,m,h,b] of score){
+    const t=beat*step, d=n*step;
+    if(m){
+      strike(t,m,d,.198,true);
+      strike(t,h,d,.047,false);strike(t,b,d,.064,false);
+    }
+    beat+=n;
+  }
+  return offline.startRendering().then(full=>{
+    const size=Math.round(length*sr),b=offline.createBuffer(1,size,sr);
+    const dst=b.getChannelData(0),src=full.getChannelData(0);
+    dst.set(src.subarray(0,size));
+    for(let i=size;i<src.length;i++)dst[i-size]+=src[i];
+    return b;
+  });
+}
+function indicateSound(on){
+  soundOn=on;
+  const b=$('music');b.setAttribute('aria-pressed',String(on));
+  b.title=(on?'关闭':'开启')+'音乐 Jingle Bells';b.setAttribute('aria-label',b.title);
+}
+function soundVisibility(){
+  if(!context)return;
+  clearTimeout(pauseRequest);
+  const active=soundOn&&!document.hidden;
+  if(active)context.resume().catch(()=>indicateSound(false));
+  const t=context.currentTime;
+  volume.gain.cancelScheduledValues(t);
+  volume.gain.setTargetAtTime(active?.63:0,t,active?.045:.02);
+  if(!active)pauseRequest=setTimeout(()=>{if(!soundOn||document.hidden)context.suspend().catch(()=>{})},115);
+}
+async function toggleMusic(on){
+  soundChosen=true;indicateSound(on);
+  try{
+    if(!context){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      context=new AC();
+      volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
+    }
+    soundVisibility();
+    if(!on||playing)return;
+    bufferPromise=bufferPromise||renderBells();
+    const buffer=await bufferPromise;
+    if(!buffer)throw new Error("Audio rendering unavailable");
+    if(playing)return;
+    loop=context.createBufferSource();loop.buffer=buffer;loop.loop=true;
+    loop.connect(volume);loop.start();playing=true;
+  }catch{
+    bufferPromise=null;indicateSound(false);tell('音乐暂时无法播放，请用浏览器打开');
+  }
+}
+// Two planes place the back of the helix and the fireworks behind the tree.
+const sky=$('sky').getContext('2d'),front=$('magic').getContext('2d');
+const pi=Math.PI,tau=pi*2,sin=Math.sin,cos=Math.cos;
+let seed=228419;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function rng(a,b){return a+rand()*(b-a)}
+const choose=a=>a[Math.floor(rand()*a.length)];
+const sprites=new Map();
+function sprite(name){
+  if(sprites.has(name))return sprites.get(name);
+  const cn=document.createElement('canvas');cn.height=cn.width=128;
+  const p=cn.getContext('2d');p.translate(64,64);
+  const [type,col]=name.split(':');
+  if(type==='flake'){
+    p.strokeStyle='#f1faff';p.lineWidth=3.4;p.lineCap='round';
+    p.beginPath();
+    for(let i=0;i<6;i++){
+      p.rotate(pi/3);p.moveTo(0,0);p.lineTo(0,-57);
+      for(let j of [-1,1]){
+        p.moveTo(0,-26);p.lineTo(j*15,-39);
+        p.moveTo(0,-39);p.lineTo(j*10,-48);
+        p.moveTo(0,-19);p.lineTo(j*12,-19);
+      }
+    }
+    p.stroke();
+  }else{
+    const g=p.createRadialGradient(0,0,0,0,0,63);
+    for(const [k,a] of (type==='snow'?[[0,'ff'],[.24,'e0'],[.52,'70'],[1,'00']]:[[0,'ff'],[.075,'e3'],[.19,'90'],[.38,'43'],[.63,'19'],[1,'00']]))g.addColorStop(k,'#'+col+a);
+    p.fillStyle=g;p.fillRect(-64,-64,128,128);
+    if(type==='spark'){
+      p.fillStyle='#fffde9';
+      p.beginPath();p.moveTo(0,-62);
+      for(let j=0;j<4;j++){p.bezierCurveTo(5,-9,9,-5,62,0);p.rotate(pi/2)}
+      p.closePath();p.fill();
+    }
+  }
+  sprites.set(name,cn);return cn;
+}
+const dot=sprite('snow:ffffff'),flake=sprite('flake'),soft=sprite('glow:e1efff'),shine=sprite('spark:a6dcff');
+const honey=sprite('glow:ffb532'),warm=sprite('glow:ffe592'),gleam=sprite('spark:ffba3b');
+function light(ctx,p,x,y,r,a){
+  if(a<.012||r<.1)return;
+  ctx.globalAlpha=Math.min(1,a);
+  ctx.drawImage(p,x-r,y-r,r*2,r*2);
+}
+const colors=['ffb01a','ff4136','0affdc','ffa816','ff467f','48b5ff','ffe16c','ef73ff','ff683d'];
+// Lamp locations measured in the original illustration (1024 x 1536).
+const lampCoords=[
+  [463,255,0],[576,230,0],[426,328,1],[592,377,2],[430,388,0],[439,425,0],[578,432,7],
+  [608,282,1],[524,272,5],[330,553,3],[528,464,2],[506,588,0],[620,545,0],[721,532,1],[341,618,2],
+  [399,670,4],[427,689,3],[762,633,5],[743,785,0],[221,808,6],[306,821,4],[331,890,3],[531,821,2],
+  [826,859,1],[552,923,4],[684,908,3],[425,977,5],[269,984,0],[228,1070,1],[185,1103,2],[806,1023,5],
+  [436,1052,3],[551,1054,0],[660,1077,4],[87,1182,3],[328,1162,5],[548,1129,0],[533,1203,2],
+  [759,1161,6],[802,1075,4],[499,1282,3],[308,1234,1],[145,945,5],[582,758,3],[237,1273,2],
+  [389,549,1],[705,992,1],[545,513,5],[445,894,2],[613,411,4],[365,928,1],[687,491,1],[383,449,5],
+  [786,1179,1],[907,1094,3],[202,969,4],[653,839,0],[455,1195,4],[286,1050,3],[310,642,1],[198,812,0],
+  [215,1161,1],[841,1117,4],[243,792,2],[516,729,1],[665,1219,4],[129,1110,1],[697,628,5],[823,974,4]
+];
+const lamps=lampCoords.map(([x,y,c],i)=>({x,y,p:sprite('glow:'+colors[c]),phase:rand()*tau,speed:rng(1.42,3.42),flare:i<44,sz:rng(34,57)}));
+const skyLights=Array.from({length:180},(_,i)=>({u:rand(),v:rand()*.69,r:i%7===0?rng(3.5,10):rng(.9,3),p:rand()*tau,s:rng(.7,2.7)}));
+const snow=Array.from({length:510},(_,i)=>({x:rand(),y:rand(),d:rand()**2.1,p:rng(0,6.28),s:rng(.34,1.1),a:rng(.34,.96),crystal:i%22===0,close:i%6===0}));
+let D=1,scale=1,cw=0,ch=0,nSnow=0,geometry;
+function measureTree(){
+  const b=$('anchor').getBoundingClientRect();
+  geometry={cx:b.x+b.width/2,cy:b.y,w:b.width,h:b.height,x:b.x};
+}
+function resizeFx(){
+  measureTree();
+  if(cw===W&&ch===H)return;
+  cw=W;ch=H;scale=clamp(H/830,.63,1.68);
+  D=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3800000/(W*H)));
+  for(const ctx of [sky,front]){
+    ctx.canvas.width=Math.round(W*D);ctx.canvas.height=Math.round(H*D);
+    ctx.setTransform(D,0,0,D,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+  }
+  nSnow=clamp(Math.floor(W*H/3450),138,510);
+}
+function twinkles(t){
+  sky.globalCompositeOperation='lighter';
+  for(const s of skyLights){
+    const a=.5+.5*sin(t*s.s+s.p),x=s.u*W,y=s.v*H;
+    const r=s.r*scale*(.76+a*.47);
+    if(s.r>3.4){
+      light(sky,shine,x,y,r,.24+.71*a*a);
+      light(sky,dot,x,y,1.6*scale,.35+.65*a);
+    }else light(sky,dot,x,y,r,.17+a*.83);
+  }
+  sky.globalCompositeOperation='source-over';sky.globalAlpha=1;
+}
+function snowfall(t){
+  const w=W+80,h=H+75;
+  for(let i=0;i<nSnow;i++){
+    const s=snow[i],d=s.d,p=s.p,wave=sin(t*s.s+p),ctx=s.close?front:sky;
+    const y=((s.y*h+t*(14+37*d)*scale)%h)-35;
+    const x=((s.x*w+11*scale*t+w+Math.sin(t*.17)*32+wave*(9+18*d))%w)-35;
+    let alpha=s.a*(.76+.22*sin(p+t*1.3));
+    if(s.close&&Math.abs(x-geometry.cx)<geometry.w*.48 && y>geometry.cy)alpha*=.53;
+    if(s.crystal){
+      const r=(5+7*d)*scale;
+      ctx.save();ctx.translate(x,y);ctx.rotate(t*(.32+.15*d)+p);light(ctx,flake,0,0,r,alpha*.87);ctx.restore();
+    }else{
+      let r=(1.05+3.6*d)*(s.close?1.46:1)*scale;
+      light(ctx,dot,x,y,r,alpha);
+      if(d>.69)light(ctx,soft,x,y,r*2.1,alpha*.29);
+    }
+  }
+  front.globalAlpha=sky.globalAlpha=1;
+}
+// Chrysanthemum and willow shells: projected spherical rays with drag and gravity.
+const shells=[];
+const palettes=[['ffd27b','fff3c0'],['ff668d','ffe2a0'],['6adfff','dfd2ff'],['ffad5f','ffd69e'],['cc87ff','ffdffb'],['58f5dd','fff5b9']];
+let nextFire=0,side=0,serial=0;
+function shell(at,dir,hue,first=false,small=false){
+  const color=palettes[hue],n=small?47:78;
+  const rays=[];
+  for(let i=0;i<n;i++){
+    let a=(i+rng(-.32,.32))*tau/n,z=rng(-.98,.98);
+    let r=(i%4===0?rng(.9,1.06):Math.sqrt(1-z*z)*rng(.75,1.03));
+    if(small)r*=.82;
+    const c=(i%4===0||r<.55)?color[1]:color[0];
+    rays.push({x:r*cos(a),y:r*sin(a),c:'#'+c,gl:sprite('glow:'+c),w:rng(.55,1.6),time:rng(.69,1.1),f:rand()*tau});
+  }
+  const ux=first?.181:rng(.128,.271);
+  shells.push({at,side:dir,low:opened&&stacked,ux,uy:first?.32:rng(.21,.53),r:rng(.112,.167)*(small?.73:1),rays,life:rng(1.72,2.62),g:sprite('glow:'+color[0]),twist:rng(-.18,.18)});
+}
+function celebrate(){
+  shell(elapsed+.12,0,serial++%6);shell(elapsed+.45,1,(serial+2)%6,false,true);
+  if(shells.length>6)shells.splice(0,shells.length-6);
+}
+function fireworks(t){
+  if(reduced.matches)return;
+  if(!nextFire){shell(-.39,0,0,true);shell(.02,1,1);nextFire=1.88}
+  if(t>=nextFire){
+    shell(t+.72,side,serial++%6);
+    if(rand()<.48)shell(t+1.15,1-side,choose([0,1,2,5]),false,true);
+    side=1-side;nextFire=t+rng(2.12,3.36);
+  }
+  sky.globalCompositeOperation='lighter';
+  for(let j=shells.length-1;j>=0;j--){
+    const s=shells[j],age=t-s.at,u=age/s.life;
+    if(age<-.78)continue;
+    if(u>1.13){shells.splice(j,1);continue}
+    let x=(s.side?1-s.ux:s.ux)*W,y=s.uy*H;
+    const R=Math.min(H*s.r,W*(W<H?.184:.126));
+    if(W<H){
+      y*=.88;
+      if(s.low){
+        y=(.43+.43*s.uy)*H;
+        x=(s.side?.915:.085)*W;
+      }
+    }
+    if(age<0){
+      const k=-age/.78;
+      for(let i=0;i<24;i++){
+        let q=k+i*.009;
+        const tx=x+q*R*s.twist,ty=y+q*(.75+q*.88)*R;
+        light(sky,honey,tx,ty,(i===0?6:2.1)*scale,(1-i/24)*(1-k)*.87);
+      }
+      continue;
+    }
+    light(sky,s.g,x,y,R*(.26+u*.5),Math.max(0,1-u*3)*.74);
+    light(sky,gleam,x,y,R*.36,1-7*u);
+    const reach=(1-Math.exp(-u*4))*.98,fall=u*u*.30;
+    for(const q of s.rays){
+      let a=Math.min(1,(1-u/q.time)*1.8);
+      if(a<=0)continue;
+      a*=.79+.21*sin(27*t+q.f);
+      const px=x+R*q.x*reach,py=y+R*(q.y*reach+fall);
+      const u0=Math.max(.012,u-(.074+.105*q.w)*Math.min(1,u*4));
+      const tail=(1-Math.exp(-4*u0))*.98;
+      const mx=x+R*q.x*tail,my=y+R*(q.y*tail+.30*u0*u0);
+      sky.strokeStyle=q.c;sky.globalAlpha=a*.56;sky.lineWidth=Math.max(.38,q.w*.62*scale);
+      sky.beginPath();sky.moveTo(mx,my);sky.quadraticCurveTo((px+mx)/2,(my+py)/2-(u-u0)**2*R*.32,px,py);sky.stroke();
+      light(sky,q.gl,px,py,scale*(2+q.w*2.3),a*.84);
+      light(sky,dot,px,py,scale*q.w*1.34,a);
+      if(q.w>1.09){
+        for(let k=1;k<5;k++){
+          const d=u-k*.024;if(d<=0)continue;
+          let r=(1-Math.exp(-d*4))*.98;
+          light(sky,q.gl,x+R*q.x*r,y+R*(q.y*r+fall),scale*1.76,a*(.8-k*.13));
+        }
+      }
+    }
+  }
+  sky.globalAlpha=1;sky.globalCompositeOperation='source-over';
+}
+
+// A satin ribbon revolves on a tapered helix, with a gilded edge that twists in the light.
+const ribbonDust=Array.from({length:295},()=>({u:rand(),o:(rand()+rand()+rand()-1.5),s:rng(.7,2.55),phase:rand()*tau,v:rng(.006,.028)}));
+function thread(u,t){
+  const {cx,cy,w,h}=geometry;
+  const phase=u*tau*3.20-t*.476+1.97,depth=cos(phase);
+  const radius=.102+.446*Math.pow(u,.88);
+  const x=cx+sin(phase)*radius*w;
+  const y=cy+h*(.123+.675*u+.064*radius*depth);
+  const edge=clamp(Math.min(u*22,(1-u)*23),0,1);
+  const half=h*(.00265+.0048*u)*(.77+.23*cos(phase*1.74+u*5+t*.51))*(.68+Math.abs(depth)*.39)*edge;
+  return {x,y,depth,half,edge};
+}
+function band(ctx,pts,back){
+  const n=pts.length;
+  if(n<2)return;
+  function line(offset,width,color,opacity){
+    ctx.beginPath();
+    for(let i=0;i<n;i++){const p=pts[i];ctx.lineTo(p.x,p.y+p.half*offset)}
+    ctx.globalAlpha=opacity;ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  }
+  const f=geometry.h/620;
+  ctx.globalCompositeOperation='lighter';
+  line(0,16*f,'#ff9626',.07);line(.1,8*f,'#ff772c',.10);
+  ctx.globalCompositeOperation='source-over';
+  const first=pts[0],last=pts[n-1];
+  const g=ctx.createLinearGradient(first.x,first.y,last.x,last.y);
+  for(const [x,c] of [[0,'#ffd16c'],[.12,'#ffefb6'],[.28,'#ffb145'],[.47,'#ffde77'],[.67,'#fff6c1'],[.87,'#f8ae30'],[1,'#ffdf8a']])g.addColorStop(x,c);
+  ctx.beginPath();
+  for(const p of pts)ctx.lineTo(p.x,p.y-p.half);
+  for(let i=n-1;i>=0;i--){const p=pts[i];ctx.lineTo(p.x,p.y+p.half)}
+  ctx.closePath();ctx.fillStyle=g;ctx.globalAlpha=back?.71:.87;ctx.fill();
+  line(.92,.84*f,'#ffdb7f',.92);line(-.83,1.12*f,'#fffadc',.94);
+  line(.45,.78*f,'#bf5514',.39);line(-2.28,.8*f,'#ffde83',.76);
+  line(1.94,.75*f,'#fffacb',.72);
+  ctx.globalAlpha=1;
+}
+function ribbon(t){
+  const f=geometry.h/600;
+  let pts=[],back;
+  for(let i=0;i<=410;i++){
+    const p=thread(i/410,t),b=p.depth<0;
+    if(i&&b!==back){pts.push(p);band(back?sky:front,pts,back);pts=[]}
+    back=b;pts.push(p);
+  }
+  band(back?sky:front,pts,back);
+  front.globalCompositeOperation=sky.globalCompositeOperation='lighter';
+  for(const s of ribbonDust){
+    const u=(s.u+s.v*t)%1,p=thread(u,t);
+    const ctx=p.depth<0?sky:front;
+    let k=.5+.5*sin(s.phase+t*3.5),x=p.x+f*3*cos(s.phase+t),y=p.y+s.o*(7+p.half*2.8)*f;
+    light(ctx,dot,x,y,s.s*f,p.edge*(.25+.72*k));
+    if(s.s>2.17)light(ctx,gleam,x,y,(2+8*k*k)*f,p.edge*k*.86);
+  }
+  for(let i=0;i<6;i++){
+    const u=(i/6+.046*t+.063)%1,p=thread(u,t),ctx=p.depth<0?sky:front;
+    light(ctx,honey,p.x,p.y,21*f,.54*p.edge);
+    light(ctx,gleam,p.x,p.y,10*f,.86*p.edge);
+  }
+  front.globalCompositeOperation=sky.globalCompositeOperation='source-over';front.globalAlpha=sky.globalAlpha=1;
+}
+function bulbs(t){
+  const {x,cy,w,h,cx}=geometry,q=h/1536;
+  front.globalCompositeOperation='lighter';
+  for(const b of lamps){
+    const k=.5+.5*sin(t*b.speed+b.phase),g=k**2;
+    const xx=x+b.x*q,yy=cy+b.y*q;
+    light(front,b.p,xx,yy,b.sz*q*(.66+.53*g),.14+.85*g);
+    if(b.flare){
+      light(front,b.p,xx,yy,19*q,.48+.42*k);
+      light(front,dot,xx,yy,(4.3+3.7*k)*q,.65+.35*g);
+      if(g>.57)light(front,gleam,xx,yy,30*q*g,(g-.57)*1.5);
+    }
+  }
+  const glow=.5+.5*Math.sin(t*2.18),sy=cy+q*97;
+  light(front,honey,cx,sy,q*(193+32*glow),.42+.21*glow);
+  light(front,warm,cx,sy,q*72,.35+.36*glow);
+  front.save();front.translate(cx,sy);front.rotate(-.22+sin(t*.73)*.11);
+  light(front,gleam,0,0,(45+glow*33)*q,.51+.29*glow);front.restore();
+  for(let i=0;i<12;i++){
+    const b=i*31.75,tick=(t*.19+i*.137)%1;
+    const dx=cos(b+t*.28)*q*(85+tick*133),dy=sin(b+t*.28)*q*(46+tick*127);
+    light(front,gleam,cx+dx,sy+dy,q*(i%3?8:18),.92*sin(pi*tick)**2);
+  }
+  front.globalCompositeOperation='source-over';front.globalAlpha=1;
+}
+function render(t){
+  if(performance.now()<layoutEnd+140)measureTree();
+  sky.clearRect(0,0,W,H);front.clearRect(0,0,W,H);
+  twinkles(t);fireworks(t);ribbon(t);bulbs(t);snowfall(t);
+}
+function paint(ms){
+  if(document.hidden||reduced.matches)return;
+  const dt=ms-lastFrame;
+  if(dt>=1000/60-1.1||performance.now()<layoutEnd){
+    elapsed+=Math.min(.07,dt*.001);lastFrame=ms;render(elapsed);
+  }
+  frameId=requestAnimationFrame(paint);
+}
+function startFx(){
+  cancelAnimationFrame(frameId);lastFrame=performance.now();
+  if(!document.hidden){render(elapsed);if(!reduced.matches)frameId=requestAnimationFrame(paint)}
+}
+
+init();
+})();
+</script>
+</body>
+</html>
